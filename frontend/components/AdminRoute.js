@@ -9,11 +9,19 @@ export function AdminRoute({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading) {
-      if (!user || user.role !== 'admin') {
-        router.push('/login');
-      }
+    let token = null;
+    try {
+      token = window.sessionStorage.getItem('token');
+    } catch {
+      token = null;
     }
+
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
+    if (!loading && (!user || user.role !== 'admin')) router.push('/login');
   }, [user, loading, router]);
 
   if (loading) {

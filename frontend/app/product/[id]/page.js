@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import ProductDetailsClient from "./ProductDetailsClient";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 function Breadcrumbs({ title }) {
   return (
@@ -50,34 +51,36 @@ export default async function ProductDetailsPage({ params }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8 lg:py-16">
-      <div className="mb-6 space-y-2">
-        <h1 className="text-2xl font-semibold">Product Details</h1>
-        <Breadcrumbs title={product.name} />
-      </div>
+    <ProtectedRoute>
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8 lg:py-16">
+        <div className="mb-6 space-y-2">
+          <h1 className="text-2xl font-semibold">Product Details</h1>
+          <Breadcrumbs title={product.name} />
+        </div>
 
-      <ProductDetailsClient product={product} />
+        <ProductDetailsClient product={product} />
 
-      <section className="mt-14 space-y-6">
-        <div className="flex items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="h-5 w-2 rounded bg-red-500" aria-hidden="true" />
-              <p className="text-sm font-semibold text-red-500">Related</p>
+        <section className="mt-14 space-y-6">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <span className="h-5 w-2 rounded bg-red-500" aria-hidden="true" />
+                <p className="text-sm font-semibold text-red-500">Related</p>
+              </div>
+              <h2 className="text-2xl font-semibold">Related Products</h2>
             </div>
-            <h2 className="text-2xl font-semibold">Related Products</h2>
+            <Link href="/products" className="text-sm font-semibold text-red-500 hover:text-red-600">
+              View all
+            </Link>
           </div>
-          <Link href="/products" className="text-sm font-semibold text-red-500 hover:text-red-600">
-            View all
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {related.map((p) => (
-            <ProductCard key={p._id} product={p} />
-          ))}
-        </div>
-      </section>
-    </main>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {related.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        </section>
+      </main>
+    </ProtectedRoute>
   );
 }

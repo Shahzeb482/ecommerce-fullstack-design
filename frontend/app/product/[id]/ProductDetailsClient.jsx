@@ -8,24 +8,59 @@ import { QuantitySelector } from "@/components/ui/QuantitySelector";
 
 const PLACEHOLDER_IMAGE = "/placeholder.png";
 
+// Normalize any image value into a clean array of URLs
+const normalizeImages = (value) => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.filter(Boolean);
+  if (typeof value === "string") return value ? [value] : [];
+  if (typeof value === "object") return Object.values(value).flat().filter(Boolean);
+  return [];
+};
+
+// Get images for a selected color from colorOptions
+// Handles both structures:
+// 1. colorOptions.Black.images = ["url1", "url2"]
+// 2. colorOptions.Black = ["url1", "url2"]
+const getColorImages = (colorOptions, selectedColor) => {
+  if (!colorOptions || !selectedColor) return [];
+  const colorData = colorOptions[selectedColor];
+  if (!colorData) return [];
+
+  // Structure 1: { images: [...] }
+  if (colorData.images) return normalizeImages(colorData.images);
+
+  // Structure 2: direct array or string
+  return normalizeImages(colorData);
+};
+
 export default function ProductDetailsClient({ product }) {
   const productName = product.name || product.title;
   const colors = Object.keys(product.colorOptions ?? {});
   const fallbackColors = product.colors?.length ? product.colors : ["Black", "White"];
   const safeColors = colors.length ? colors : fallbackColors;
+
   const [selectedColor, setSelectedColor] = useState(safeColors[0]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const { cart, dispatch } = useCartContext();
 
-  // Derived values — these update automatically when state changes:
+  // Get images for current selected color
+  const colorImages = getColorImages(product.colorOptions, selectedColor);
+
+  // Final image list with fallback chain:
+  // 1. Color-specific images
+  // 2. product.images array
+  // 3. product.image single field
+  // 4. placeholder
   const currentImages =
-    product.colorOptions?.[selectedColor]?.images?.length
-      ? product.colorOptions[selectedColor].images
+    colorImages.length > 0
+      ? colorImages
       : product.images?.length
-        ? product.images
-        : [PLACEHOLDER_IMAGE];
-  const mainImage =
-    currentImages[selectedImageIndex] || product.image || product.images?.[0] || PLACEHOLDER_IMAGE;
+      ? normalizeImages(product.images)
+      : product.image
+      ? [product.image]
+      : [PLACEHOLDER_IMAGE];
+
+  const mainImage = currentImages[selectedImageIndex] || PLACEHOLDER_IMAGE;
 
   const sizes = product.sizes?.length ? product.sizes : ["S", "M", "L"];
   const [selectedSize, setSelectedSize] = useState(sizes[0]);
@@ -37,47 +72,42 @@ export default function ProductDetailsClient({ product }) {
   return (
     <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
       <div>
-        {/* Main Image Display */}
         <div className="space-y-3">
           {/* Large Main Image */}
-          <div
-            className="overflow-hidden rounded-xl border border-zinc-200
-    bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900
-    aspect-square w-full"
-          >
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 aspect-square w-full">
             <img
               key={mainImage}
               src={mainImage}
               alt={`${productName} - ${selectedColor}`}
-              className="h-full w-full object-contain p-4
-        transition-opacity duration-300"
+              onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
+              className="h-full w-full object-contain p-4 transition-opacity duration-300"
             />
           </div>
 
-          {/* Thumbnail Strip — shown below main image */}
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {currentImages.map((img, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setSelectedImageIndex(idx)}
-                className={`h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg
-          border-2 bg-zinc-50 transition
-          dark:bg-zinc-900
-          ${
-            selectedImageIndex === idx
-              ? "border-red-500 shadow-md"
-              : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-700"
-          }`}
-              >
-                <img
-                  src={img}
-                  alt={`${productName} view ${idx + 1}`}
-                  className="h-full w-full object-contain p-1"
-                />
-              </button>
-            ))}
-          </div>
+          {/* Thumbnail Strip — only shown when multiple images exist */}
+          {currentImages.length > 1 && (
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {currentImages.map((img, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedImageIndex(idx)}
+                  className={`h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg border-2 bg-zinc-50 transition dark:bg-zinc-900 ${
+                    selectedImageIndex === idx
+                      ? "border-red-500 shadow-md"
+                      : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-700"
+                  }`}
+                >
+                  <img
+                    src={img}
+                    alt={`${productName} view ${idx + 1}`}
+                    onError={(e) => { e.target.src = PLACEHOLDER_IMAGE; }}
+                    className="h-full w-full object-contain p-1"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -89,23 +119,14 @@ export default function ProductDetailsClient({ product }) {
           <div className="flex items-center gap-1 text-sm mt-2 mb-3">
             <div className="flex items-center">
               {Array.from({ length: 5 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={i < filledStars ? "text-yellow-400" : "text-zinc-300"}
-                >
+                <span key={i} className={i < filledStars ? "text-yellow-400" : "text-zinc-300"}>
                   {i < filledStars ? "★" : "☆"}
                 </span>
               ))}
-              <span className="text-sm text-zinc-500 ml-2">
-                ({reviewCount} Reviews)
-              </span>
+              <span className="text-sm text-zinc-500 ml-2">({reviewCount} Reviews)</span>
             </div>
             <span className="mx-2 text-zinc-300">|</span>
-            <span
-              className={`font-medium ${
-                inStock ? "text-green-500" : "text-red-500"
-              }`}
-            >
+            <span className={`font-medium ${inStock ? "text-green-500" : "text-red-500"}`}>
               {inStock ? "In Stock" : "Out of Stock"}
             </span>
           </div>
@@ -113,8 +134,7 @@ export default function ProductDetailsClient({ product }) {
             ${product.price.toFixed(2)}
           </p>
           <p className="text-sm leading-6 text-zinc-600 sm:text-base dark:text-zinc-300">
-            {product.description ??
-              "Premium quality product with modern design. This is static UI-only copy to match the layout and spacing."}
+            {product.description ?? "Premium quality product with modern design."}
           </p>
         </div>
 
@@ -129,7 +149,11 @@ export default function ProductDetailsClient({ product }) {
                   setSelectedColor(color);
                   setSelectedImageIndex(0); // reset to first image on color change
                 }}
-                className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${selectedColor === color ? "border-red-500 text-red-500" : "border-zinc-300 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300"}`}
+                className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${
+                  selectedColor === color
+                    ? "border-red-500 text-red-500"
+                    : "border-zinc-300 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300"
+                }`}
               >
                 {color}
               </button>
@@ -159,7 +183,7 @@ export default function ProductDetailsClient({ product }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <QuantitySelector value={qty} onChange={setQty} />
-          {cart.some(item => item._id === product._id) ? (
+          {cart.some((item) => item._id === product._id) ? (
             <Link href="/cart" className="w-full sm:w-auto">
               <Button className="h-10 w-full px-4 py-2 sm:px-6 sm:py-3 transition-transform hover:translate-y-[-1px] active:translate-y-0 bg-green-600 hover:bg-green-700 text-white">
                 Go to Cart
@@ -170,7 +194,7 @@ export default function ProductDetailsClient({ product }) {
               className="h-10 w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 transition-transform hover:translate-y-[-1px] active:translate-y-0"
               onClick={() => {
                 dispatch({
-                  type: 'ADD_TO_CART',
+                  type: "ADD_TO_CART",
                   payload: {
                     _id: product._id,
                     name: productName,
@@ -181,7 +205,7 @@ export default function ProductDetailsClient({ product }) {
                     selectedColor,
                     selectedSize,
                     qty,
-                  }
+                  },
                 });
               }}
             >
@@ -202,26 +226,18 @@ export default function ProductDetailsClient({ product }) {
         <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="space-y-4 text-sm">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 text-red-500" aria-hidden="true">
-                🚚
-              </span>
+              <span className="mt-0.5 text-red-500" aria-hidden="true">🚚</span>
               <div>
                 <p className="font-semibold text-zinc-900 dark:text-zinc-100">Free Delivery</p>
-                <p className="text-zinc-600 dark:text-zinc-300">
-                  Enter your postal code for delivery availability.
-                </p>
+                <p className="text-zinc-600 dark:text-zinc-300">Enter your postal code for delivery availability.</p>
               </div>
             </div>
             <div className="h-px bg-zinc-200 dark:bg-zinc-800" />
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 text-red-500" aria-hidden="true">
-                🔁
-              </span>
+              <span className="mt-0.5 text-red-500" aria-hidden="true">🔁</span>
               <div>
                 <p className="font-semibold text-zinc-900 dark:text-zinc-100">Return Delivery</p>
-                <p className="text-zinc-600 dark:text-zinc-300">
-                  Free 30 days delivery returns. Details.
-                </p>
+                <p className="text-zinc-600 dark:text-zinc-300">Free 30 days delivery returns. Details.</p>
               </div>
             </div>
           </div>
@@ -233,4 +249,3 @@ export default function ProductDetailsClient({ product }) {
     </div>
   );
 }
-

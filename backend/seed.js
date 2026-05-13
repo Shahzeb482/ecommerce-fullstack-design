@@ -59,7 +59,11 @@ const mappedProducts = products.map((product) => ({
 const seedDB = async () => {
   try {
     console.log('Connecting to MongoDB...');
-    await mongoose.connect('mongodb://localhost:27017/shopDB');
+    const uri = process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error('MONGODB_URI is not set');
+    }
+    await mongoose.connect(uri);
     console.log('MongoDB connected');
 
     console.log('Clearing existing products...');

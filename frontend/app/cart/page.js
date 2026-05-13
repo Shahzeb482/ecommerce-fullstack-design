@@ -153,27 +153,71 @@ export default function CartPage() {
           ))}
         </section>
 
-        {/* Order Summary */}
+        {/* Bottom actions (UI + navigation only) */}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Link
+            href="/"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-900 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-900 hover:text-white sm:w-auto"
+          >
+            <span aria-hidden="true">←</span>
+            Return To Shop
+          </Link>
+          <Link
+            href="/products"
+            className="inline-flex w-full items-center justify-center rounded-lg border border-zinc-900 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-900 hover:text-white sm:w-auto"
+          >
+            Update Cart
+          </Link>
+        </div>
+
+        {/* Coupon + Cart Total (UI only; totals remain dynamic) */}
         <section className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-7" />
+          <div className="lg:col-span-7">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                type="text"
+                placeholder="Coupon Code"
+                className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-200"
+              />
+              <button
+                type="button"
+                className="h-11 w-full rounded-lg bg-red-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-red-600 sm:w-auto"
+              >
+                Apply Coupon
+              </button>
+            </div>
+          </div>
+
           <div className="lg:col-span-5">
-            <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-              <h2 className="text-lg font-semibold">Order Summary</h2>
-              <div className="mt-4 space-y-3 text-sm">
+            <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Cart Total</h2>
+              <div className="mt-3 h-px bg-zinc-200 dark:bg-zinc-800" />
+
+              <div className="py-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-600 dark:text-zinc-300">
-                    Total Items
-                  </span>
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {totalItems}
-                  </span>
+                  <span className="text-zinc-600 dark:text-zinc-300">Subtotal:</span>
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">${grandTotal.toFixed(2)}</span>
                 </div>
-                <div className="h-px bg-zinc-200 dark:bg-zinc-800" />
-                <div className="flex items-center justify-between text-base">
-                  <span className="font-semibold">Total</span>
-                  <span className="font-semibold">${grandTotal.toFixed(2)}</span>
+                <div className="mt-4 h-px bg-zinc-200 dark:bg-zinc-800" />
+
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="text-zinc-600 dark:text-zinc-300">Shipping:</span>
+                  <span className="font-medium text-green-600 dark:text-green-400">Free</span>
+                </div>
+                <div className="mt-4 h-px bg-zinc-200 dark:bg-zinc-800" />
+
+                <div className="mt-4 flex items-center justify-between text-base">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">Total:</span>
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">${grandTotal.toFixed(2)}</span>
                 </div>
               </div>
+
+              <button
+                type="button"
+                className="mt-2 h-11 w-full rounded-lg bg-red-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-red-600"
+              >
+                Proceed to Checkout
+              </button>
             </div>
           </div>
         </section>

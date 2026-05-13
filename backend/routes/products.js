@@ -1,7 +1,11 @@
 const express = require('express');
 const Product = require('../models/Product');
+const { verifyToken, verifyAdmin } = require('../middleware/authMiddleware');
+const { createProduct, updateProduct, deleteProduct } = require('../controllers/productController');
 
 const router = express.Router();
+
+// ─── Public GET routes (unchanged) ───────────────────────────────────
 
 // GET /api/products
 router.get('/', async (req, res, next) => {
@@ -54,59 +58,15 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-// POST /api/products
-router.post('/', async (req, res, next) => {
-  try {
-    const { name, price, image, description, category, stock } = req.body;
-    
-    const product = new Product({
-      name,
-      price,
-      image,
-      description,
-      category,
-      stock
-    });
+// ─── Admin-only mutation routes ──────────────────────────────────────
 
-    const savedProduct = await product.save();
-    return res.status(201).json(savedProduct);
-  } catch (err) {
-    next(err);
-  }
-});
+// POST /api/products — Create a new product (admin only)
+router.post('/', verifyToken, verifyAdmin, createProduct);
 
-// PUT /api/products/:id
-router.put('/:id', async (req, res, next) => {
-  try {
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    );
+// PUT /api/products/:id — Update a product (admin only)
+router.put('/:id', verifyToken, verifyAdmin, updateProduct);
 
-    if (!updatedProduct) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-
-    return res.status(200).json(updatedProduct);
-  } catch (err) {
-    next(err);
-  }
-});
-
-// DELETE /api/products/:id
-router.delete('/:id', async (req, res, next) => {
-  try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-    
-    if (!deletedProduct) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-
-    return res.status(200).json({ message: 'Product deleted successfully' });
-  } catch (err) {
-    next(err);
-  }
-});
+// DELETE /api/products/:id — Delete a product (admin only)
+router.delete('/:id', verifyToken, verifyAdmin, deleteProduct);
 
 module.exports = router;

@@ -5,20 +5,44 @@ import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext();
 
+const getSessionToken = () => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem('token');
+  } catch {
+    return null;
+  }
+};
+
+const setSessionToken = (jwt) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem('token', jwt);
+  } catch {
+    // ignore
+  }
+};
+
+const clearSessionToken = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem('token');
+  } catch {
+    // ignore
+  }
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const router = useRouter();
 
-  useEffect(() => {
-    checkUserLoggedIn();
-  }, []);
-
-  // Check if user is logged in
-  const checkUserLoggedIn = async () => {
+  // Check if user is logged in.
+  // Declared as a function (not const) so it's hoisted for the effect below.
+  async function checkUserLoggedIn() {
     try {
-      const token = localStorage.getItem('token');
+      const token = getSessionToken();
       
       if (!token) {
         setUser(null);
@@ -41,18 +65,22 @@ export const AuthProvider = ({ children }) => {
         setUser(data.user);
         if (typeof window !== 'undefined') window.dispatchEvent(new Event('cartUpdated'));
       } else {
-        localStorage.removeItem('token');
         localStorage.removeItem('userId');
+        clearSessionToken();
         setUser(null);
       }
     } catch (err) {
-      localStorage.removeItem('token');
       localStorage.removeItem('userId');
+      clearSessionToken();
       setUser(null);
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    checkUserLoggedIn();
+  }, []);
 
   // Register user
   const register = async ({ name, email, password }) => {
@@ -95,7 +123,9 @@ export const AuthProvider = ({ children }) => {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        localStorage.setItem('token', data.token);
+        // Store JWT in sessionStorage so it clears on full browser close,
+        // but persists across refresh (F5).
+        setSessionToken(data.token);
         localStorage.setItem('userId', data.user._id);
         setUser(data.user);
         if (typeof window !== 'undefined') window.dispatchEvent(new Event('cartUpdated'));
@@ -110,8 +140,13 @@ export const AuthProvider = ({ children }) => {
 
   // Logout user
   const logout = () => {
-    localStorage.removeItem('token');
-    setUser(null);
+    try {
+      localStorage.removeItem('userId');
+    } catch {
+      // ignore
+    }
+    clearSessionToken();
+    setUser(null); // reset user state
     router.push('/login');
   };
 

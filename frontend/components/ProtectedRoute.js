@@ -9,9 +9,21 @@ export function ProtectedRoute({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
+    let token = null;
+    try {
+      token = window.sessionStorage.getItem('token');
+    } catch {
+      token = null;
     }
+
+    // No token: force login immediately (app start / full browser reopen).
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
+    // Token exists, but user not resolved/valid -> force login after auth check completes.
+    if (!loading && !user) router.push('/login');
   }, [user, loading, router]);
 
   if (loading) {

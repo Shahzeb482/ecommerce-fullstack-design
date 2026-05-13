@@ -33,81 +33,90 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900 dark:text-white">
-          Sign in to your account
-        </h2>
-      </div>
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto flex min-h-screen max-w-7xl">
+        <div className="hidden w-1/2 bg-[#CBE4E8] lg:flex lg:items-center lg:justify-center lg:p-12">
+          <img
+            src="/images/auth-illustration.png"
+            alt="Shopping illustration"
+            className="w-full max-w-[520px] object-contain"
+          />
+        </div>
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          {successMessage && (
-            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-              <span className="block sm:inline">{successMessage}</span>
-            </div>
-          )}
-          {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-              <span className="block sm:inline">{error}</span>
-            </div>
-          )}
-          
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 dark:text-white">
-              Email address
-            </label>
-            <div className="mt-2">
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-black dark:bg-zinc-800 dark:text-white dark:ring-gray-600 sm:text-sm sm:leading-6 px-3"
-              />
-            </div>
+        <div className="flex w-full flex-1 items-center justify-center px-6 py-12 lg:w-1/2 lg:px-12">
+          <div className="w-full max-w-sm">
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Log in to Exclusive</h1>
+            <p className="mt-2 text-sm text-zinc-500">Enter your details below</p>
+
+            <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+              {successMessage && (
+                <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="alert">
+                  {successMessage}
+                </div>
+              )}
+              {error && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="email" className="sr-only">
+                  Email or Phone Number
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="text"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email or Phone Number"
+                  className="w-full border-0 border-b border-zinc-300 bg-transparent py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-red-500 focus:outline-none focus:ring-0"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="password" className="sr-only">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  className="w-full border-0 border-b border-zinc-300 bg-transparent py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-red-500 focus:outline-none focus:ring-0"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center justify-center rounded-md bg-red-500 px-8 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  Log In
+                </button>
+
+                <Link href="/forgot-password" className="text-sm text-zinc-700 hover:text-zinc-900">
+                  Forgot Password?
+                </Link>
+              </div>
+            </form>
+
+            <p className="mt-8 text-sm text-zinc-600">
+              Don&apos;t have an account?{' '}
+              <Link href="/register" className="font-medium text-zinc-900 hover:text-red-600">
+                Sign Up
+              </Link>
+            </p>
           </div>
-
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm font-medium leading-6 text-gray-900 dark:text-white">
-                Password
-              </label>
-            </div>
-            <div className="mt-2">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-black dark:bg-zinc-800 dark:text-white dark:ring-gray-600 sm:text-sm sm:leading-6 px-3"
-              />
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full justify-center rounded-md bg-black px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:bg-white dark:text-black dark:hover:bg-zinc-200"
-            >
-              Sign in
-            </button>
-          </div>
-        </form>
-
-        <p className="mt-10 text-center text-sm text-gray-500 dark:text-gray-400">
-          Not a member?{' '}
-          <Link href="/register" className="font-semibold leading-6 text-black hover:text-zinc-800 dark:text-white dark:hover:text-zinc-300">
-            Create an account
-          </Link>
-        </p>
+        </div>
       </div>
     </div>
   );

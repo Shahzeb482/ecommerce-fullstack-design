@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
+import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCartContext } from "@/context/CartContext";
@@ -52,10 +53,15 @@ export function Navbar() {
   const pathname = usePathname();
   const [navQuery, setNavQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { user, logout } = useAuth();
   const { cart } = useCartContext();
 
   const cartCount = cart ? cart.reduce((sum, item) => sum + item.qty, 0) : 0;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleNavSearch = () => {
     if (navQuery.trim()) {
@@ -127,7 +133,7 @@ export function Navbar() {
             <IconButton label="Cart" href="/cart">
               <span className="relative">
                 <Icon name="cart" />
-                {!(pathname === '/login' || pathname === '/register') && cartCount > 0 && (
+                {mounted && !(pathname === '/login' || pathname === '/register') && cartCount > 0 && (
                   <span className="absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
                     {cartCount}
                   </span>
